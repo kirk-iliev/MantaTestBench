@@ -13,8 +13,8 @@ Use branch `2d-quad-scan`. Ignore the "2D Scan" panel.
 
 ## The camera
 
-These values come from the production IOC `ccd_bts2` (host `bldiag2`) on
-2026-12-04:
+This is the expected camera: the only Manta G-235B on any ALS camera IOC. The
+values come from the production IOC `ccd_bts2` (host `bldiag2`) on 2026-12-04:
 
 | Item | Value |
 |---|---|
@@ -33,6 +33,24 @@ The production IOC opens the camera at `10.16.16.142`. Thus:
   `GevPersistentSubnetMask`. If you change them, BTS2 stops working when the
   camera goes back to its network.
 - Change only the laptop side.
+
+**Make sure it is this camera.** Compare the serial number from the listing
+script (see "Find the camera with no GUI") with the table:
+
+- Same serial: the table applies.
+- Another BTS camera (Manta G-145B): the production IOCs use
+  `10.16.16.141` to `.146`, and all ALS camera IOCs use addresses in
+  `10.16.16.0/24`. The laptop setup below works without changes. The same rule
+  applies: do not change the camera IP.
+- A camera on no IOC (for example, a new installation): its IP mode is not
+  known. The factory setting is DHCP with link-local fallback, which the
+  laptop setup covers. If someone set a persistent address in another subnet,
+  use the tcpdump step to find it. Do not change its IP: an IOC for it can be
+  in preparation (Steve Hunt has `bts-cam2` and `bts2-otr` IOC projects on
+  git.als.lbl.gov).
+
+The laptop uses `10.16.16.250`. Do not use an address from the list above,
+for example `.140` is the BR5 camera.
 
 ## Start the GUI
 
@@ -83,14 +101,14 @@ link-local (DHCP mode, because there is no DHCP server on a direct cable).
    zone:
    ```
    sudo nmcli con mod "<profile>" ipv4.method manual \
-     ipv4.addresses "10.16.16.140/24,169.254.100.1/16" \
+     ipv4.addresses "10.16.16.250/24,169.254.100.1/16" \
      ipv4.gateway "" ipv6.method disabled
    sudo nmcli con up "<profile>"
    ```
    If not, make a new profile:
    ```
    sudo nmcli con add type ethernet ifname <iface> con-name manta-direct \
-     ipv4.method manual ipv4.addresses "10.16.16.140/24,169.254.100.1/16" \
+     ipv4.method manual ipv4.addresses "10.16.16.250/24,169.254.100.1/16" \
      ipv4.gateway "" ipv6.method disabled
    sudo nmcli con up manta-direct
    ```
